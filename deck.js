@@ -65,7 +65,19 @@ const list=(items,ordered=false)=>`<ul class="list ${ordered?'steps':''}">${item
 const label=t=>`<span class="label">${t}</span>`;
 const head=(t,intro='')=>`<h1>${t}</h1>${intro?`<p class="intro">${intro}</p>`:''}`;
 const note=t=>`<p class="note">${t}</p>`;
-const photo=(n,alt,kind='picture')=>`<button class="zoomable ${kind}" data-zoom="${n}" aria-label="تكبير صورة ${alt}"><img src="${asset(n)}" alt="${alt}"><span class="lens">${icon('zoom')}</span></button>`;
+// Keep the original app captures intact. Match the label to their 620 × 1378 coordinate space.
+const increment='أقل زيادة مسموحة';
+function incrementLabel(name){
+ if(name!=='details' && name!=='bid')return '';
+ const [x,y,bg]=name==='details'?[570,936,'#fff']:[590,902,'#faf9f5'];
+ return `<svg class="increment" viewBox="0 0 620 1378" aria-hidden="true"><rect x="${x-211}" y="${y-18}" width="216" height="36" fill="${bg}"/><text direction="rtl" x="${x}" y="${y+6}" fill="#67746e" font-size="20" font-weight="400">${increment}</text></svg>`;
+}
+function slideImage(name,alt){
+ const img=`<img src="${asset(name)}" alt="${alt}">`;
+ const overlay=incrementLabel(name);
+ return overlay?`<span class="capture">${img}${overlay}</span>`:img;
+}
+const photo=(n,alt,kind='picture')=>`<button class="zoomable ${kind}" data-zoom="${n}" aria-label="تكبير صورة ${alt}">${slideImage(n,alt)}<span class="lens">${icon('zoom')}</span></button>`;
 const phone=(n,alt)=>photo(n,alt,'phone');
 const laptop=(n,alt)=>`<div class="laptop">${photo(n,alt,'screen')}<b></b></div>`;
 const split=(copy,art,style='')=>`<div class="split ${style}"><div class="copy">${copy}</div><div class="art">${art}</div></div>`;
@@ -174,7 +186,7 @@ const slides=[
  t=>split(label('تطبيق الزبائن')+head(t,'واجهة عربية لمتابعة المزادات والطلبات من الهاتف.')+list(['تصفّح المنتجات وقارن الأسعار','تابع عروضك ونشاطك الشخصي','راجع طلباتك وحالة الاستلام']),phones('ios','history')),
  t=>split(label('تطبيق الزبائن')+head(t,'يستطيع الزبون استكشاف العروض قبل تسجيل الدخول.')+list(['اختيار فرع الاستلام','تصفّح البنرات والمنتجات والمزادات المتاحة','معرفة السعر والوقت المتبقي'])+bullet('phone','جرّب التطبيق الآن'),phones('home','branches')),
  t=>split(label('حساب الزبون')+head(t)+list(['إدخال رقم الهاتف','استلام رمز التحقق عبر واتساب','تأكيد الرمز','الدخول إلى الحساب'],true)+note('للموظفين مسار دخول منفصل.'),`<div class="auth"><div class="bubble">${icon('msg')}<strong>واتساب</strong></div><div class="code">${icon('shield')}<b>رمز التحقق</b><span>• • • • • •</span></div>${bullet('clock','محاكاة فقط')}<p>التفعيل الفعلي لواتساب قيد الانتظار.</p></div>`),
- t=>split(label('قبل تقديم العرض')+head(t,'الصورة والوصف والكمية وفرع الاستلام أمام الزبون قبل أن يزايد.')+list(['السعر الابتدائي والحالي والوقت المتبقي','أول عرض يبدأ من سعر البداية على الأقل','العرض التالي يغطّي السعر الحالي والزيادة الدنيا'])+note('المبلغ لكامل الحزمة، وللمزاد فائز واحد.'),phones('details','bid')),
+ t=>split(label('قبل تقديم العرض')+head(t,'الصورة والوصف والكمية وفرع الاستلام أمام الزبون قبل أن يزايد.')+list(['السعر الابتدائي والحالي والوقت المتبقي','أول عرض يبدأ من سعر البداية على الأقل','العرض التالي يغطّي السعر الحالي و'+increment])+note('المبلغ لكامل الحزمة، وللمزاد فائز واحد.'),phones('details','bid')),
  t=>`<div class="simhead">${head(t)}${label('محاكاة توضيحية للمزاد')}</div>${auction()}${note('اضغط على أحد المشاركين لتقديم عرض توضيحي. الأسعار بالدينار العراقي، والمحاكاة منفصلة عن المزادات الفعلية.')}`,
  t=>split(label('نتيجة المزاد')+head(t)+list(['ينتهي وقت المزايدة','يفوز صاحب أعلى عرض مقبول','يُنشأ طلب للفائز','تبدأ مدة الاستلام بعد انتهاء المزاد.','يظهر رمز الاستلام بعد تأكيد جاهزية الطلب'],true),phone('winner','طلب فائز جاهز للاستلام')+`<div class="mockqr">${icon('qr')}رمز توضيحي<br>غير صالح للاستلام</div>`),
  t=>split(label('نظام الكاشير')+head(t)+list(['فحص رمز الاستلام','تحقّق الخادم من الطلب والفرع والمهلة','استلام المبلغ نقداً','تسليم المنتج للزبون','تسجيل العملية ومنع تكرار التسليم'],true),laptop('cashier','واجهة الاستلام النقدي'),'wide'),
@@ -282,7 +294,7 @@ window.addEventListener('hashchange',loadSlide);
 $('#prev').onclick=()=>go(current-1);
 $('#next').onclick=()=>go((current+1)%25);
 $('#grid').onclick=$('#count').onclick=()=>{
- $('#thumbs').innerHTML=titles.map((title,i)=>`<button data-page="${i}" aria-current="${current===i}"><span class="mini ${dark.includes(i)?'deep':''}"><strong>${pad(i+1)}</strong>${svg[preview[i]]?icon(preview[i]):`<img src="${asset(preview[i])}" alt="">`}</span>${title}</button>`).join('');
+ $('#thumbs').innerHTML=titles.map((title,i)=>`<button data-page="${i}" aria-current="${current===i}"><span class="mini ${dark.includes(i)?'deep':''}"><strong>${pad(i+1)}</strong>${svg[preview[i]]?icon(preview[i]):slideImage(preview[i],'')}</span>${title}</button>`).join('');
  catalog.showModal();$('#thumbs [aria-current=true]').scrollIntoView({block:'nearest'});
 };
 $('#thumbs').onclick=e=>{
@@ -298,6 +310,11 @@ function zoom(delta){
  scale=Math.min(5,Math.max(1,scale+delta));
  $('#large').style.width=(scale*100)+'%';
  $('#large').style.height=scale===1?'100%':'auto';
+ const overlay=$('#zoomspace .increment');
+ if(overlay){
+  overlay.style.width=$('#large').style.width;
+  overlay.style.height=$('#large').style.height;
+ }
  $('#smaller').disabled=scale===1;$('#bigger').disabled=scale===5;
 }
 $('#smaller').onclick=()=>zoom(-1);$('#bigger').onclick=()=>zoom(1);
@@ -306,6 +323,8 @@ stage.onclick=e=>{
  const choice=e.target.closest('[data-choice]');if(choice)choose(+choice.dataset.choice);
  const image=e.target.closest('[data-zoom]');if(!image)return;
  $('#large').src=asset(image.dataset.zoom);$('#large').alt=image.querySelector('img').alt;
+ $('#zoomspace .increment')?.remove();
+ $('#large').insertAdjacentHTML('afterend',incrementLabel(image.dataset.zoom));
  viewer.showModal();zoom(-5);$('#zoomspace').scrollTo(0,0);
 };
 document.addEventListener('keydown',e=>{

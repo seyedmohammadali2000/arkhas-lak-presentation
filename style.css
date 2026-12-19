@@ -188,7 +188,11 @@ dialog::backdrop{background:#001a18bf;backdrop-filter:blur(6px)}
 #viewer{width:96vw;max-width:96vw;height:96dvh;max-height:96dvh;background:#0a241f;color:white;overflow:hidden}
 #viewer[open]{display:flex;flex-direction:column}
 #viewer .bar button{font-size:26px;border-color:#ffffff55}
-#zoomspace{flex:1;overflow:auto;direction:ltr}
+.capture{display:block;position:relative}
+svg.increment{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;font-family:Tajawal,Arial,sans-serif}
+.mini .capture{transform:rotate(-5deg)}
+.mini .capture img{transform:none;max-width:none}
+#zoomspace{position:relative;flex:1;overflow:auto;direction:ltr}
 #large{object-fit:contain;cursor:zoom-in;max-width:none}
 .focus header :not(#full,#full *){visibility:hidden}
 .focus header{height:40px}

@@ -1,5 +1,5 @@
 const prefix='arkhas-slides-';
-const cacheName=prefix+'c2795aff1d52bffc';
+const cacheName=prefix+'af8b55f0a1382ffc';
 const files=["./", "./deck.js", "./index.html", "./style.css", "./assets/Tajawal-Bold.ttf", "./assets/Tajawal-Regular.ttf", "./assets/OFL.txt", "./assets/brand-logo.png", "./assets/bid.webp", "./assets/branches.webp", "./assets/cashier.webp", "./assets/communication.webp", "./assets/customers.webp", "./assets/dashboard.webp", "./assets/details.webp", "./assets/hero-groceries.webp", "./assets/hero-pickup.webp", "./assets/history.webp", "./assets/home.webp", "./assets/inventory.webp", "./assets/ios.webp", "./assets/product-coffee.webp", "./assets/profile.webp", "./assets/reports.webp", "./assets/rewards.webp", "./assets/support.webp", "./assets/winner.webp"];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(cacheName);

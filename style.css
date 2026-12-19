@@ -271,6 +271,9 @@ dialog::backdrop{background:#001a18bf;backdrop-filter:blur(6px)}
  .cover .art{margin-block:1em .35em}
  .cover .pair{direction:ltr}
  .highlight{margin-top:.9em;padding-block:.45em}
+ .s2{margin-block-start:0;gap:1.1em}
+ .s2 .label{margin-bottom:.4em}
+ .s2 .goals>div{padding-block:.47em}
  .vision .picture{height:23vh;width:100%;border-radius:19px}
  .goals{margin-top:.5em}
  .goals>div{padding-block:.6em}
